@@ -1,5 +1,5 @@
 import pytest
-from app.services.watermark import hex_to_rgb
+from app.services.watermark import hex_to_rgb, map_font_family
 
 def test_hex_to_rgb_black():
     result = hex_to_rgb("#000000")
@@ -20,3 +20,19 @@ def test_hex_to_rgb_without_hash():
 def test_hex_to_rgb_invalid():
     with pytest.raises(ValueError):
         hex_to_rgb("invalid")
+
+def test_map_font_family_helvetica():
+    result = map_font_family("Helvetica")
+    assert result == "helv"
+
+def test_map_font_family_times():
+    result = map_font_family("Times")
+    assert result == "times"
+
+def test_map_font_family_courier():
+    result = map_font_family("Courier")
+    assert result == "cour"
+
+def test_map_font_family_unknown_defaults_to_helvetica():
+    result = map_font_family("UnknownFont")
+    assert result == "helv"

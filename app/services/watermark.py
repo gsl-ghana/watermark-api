@@ -27,3 +27,21 @@ def hex_to_rgb(hex_color: str) -> tuple[int, int, int]:
     b = int(hex_color[4:6], 16)
 
     return (r, g, b)
+
+
+def map_font_family(family: str) -> str:
+    """
+    Map Nutrient font family names to PyMuPDF font constants.
+
+    Args:
+        family: Font family name (e.g., "Helvetica", "Times", "Courier")
+
+    Returns:
+        PyMuPDF font name constant
+    """
+    font_map = {
+        "Helvetica": "helv",
+        "Times": "times",
+        "Courier": "cour",
+    }
+    return font_map.get(family, "helv")  # Default to Helvetica
