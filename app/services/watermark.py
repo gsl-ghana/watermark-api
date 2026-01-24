@@ -1,0 +1,29 @@
+import re
+
+
+def hex_to_rgb(hex_color: str) -> tuple[int, int, int]:
+    """
+    Convert hex color string to RGB tuple.
+
+    Args:
+        hex_color: Hex color string (e.g., "#ff0000" or "ff0000")
+
+    Returns:
+        Tuple of (r, g, b) values (0-255)
+
+    Raises:
+        ValueError: If hex_color is invalid
+    """
+    # Remove leading # if present
+    hex_color = hex_color.lstrip("#")
+
+    # Validate hex format
+    if not re.match(r'^[0-9a-fA-F]{6}$', hex_color):
+        raise ValueError(f"Invalid hex color: {hex_color}")
+
+    # Convert to RGB
+    r = int(hex_color[0:2], 16)
+    g = int(hex_color[2:4], 16)
+    b = int(hex_color[4:6], 16)
+
+    return (r, g, b)
