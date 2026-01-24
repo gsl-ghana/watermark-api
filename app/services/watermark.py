@@ -45,3 +45,28 @@ def map_font_family(family: str) -> str:
         "Courier": "cour",
     }
     return font_map.get(family, "helv")  # Default to Helvetica
+
+
+def calculate_position(action: dict) -> tuple[float, float]:
+    """
+    Calculate position for watermark on page.
+
+    Nutrient uses 'top' as vertical position from top,
+    and we center horizontally based on width.
+
+    Args:
+        action: Watermark action dict with 'top', 'width', 'height'
+
+    Returns:
+        Tuple of (x, y) coordinates for PyMuPDF
+    """
+    top = float(action.get("top", 0))
+    width = float(action.get("width", 100))
+    height = float(action.get("height", 50))
+
+    # Center horizontally on 500px wide page
+    x = 250 - (width / 2)
+    # Position from top, centering watermark vertically
+    y = top + (height / 2)
+
+    return (x, y)

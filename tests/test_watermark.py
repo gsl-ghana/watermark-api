@@ -1,5 +1,5 @@
 import pytest
-from app.services.watermark import hex_to_rgb, map_font_family
+from app.services.watermark import hex_to_rgb, map_font_family, calculate_position
 
 def test_hex_to_rgb_black():
     result = hex_to_rgb("#000000")
@@ -36,3 +36,23 @@ def test_map_font_family_courier():
 def test_map_font_family_unknown_defaults_to_helvetica():
     result = map_font_family("UnknownFont")
     assert result == "helv"
+
+def test_calculate_position_with_top_left():
+    action = {
+        "top": "0",
+        "width": 250,
+        "height": 100
+    }
+    result = calculate_position(action)
+    # x = 250 - 250/2 = 125, y = 0 + 100/2 = 50
+    assert result == (125, 50)
+
+def test_calculate_position_with_custom_dimensions():
+    action = {
+        "top": "100",
+        "width": 200,
+        "height": 150
+    }
+    result = calculate_position(action)
+    # x = 250 - 200/2 = 150, y = 100 + 150/2 = 175
+    assert result == (150, 175)
