@@ -27,7 +27,7 @@ def test_map_font_family_helvetica():
 
 def test_map_font_family_times():
     result = map_font_family("Times")
-    assert result == "times"
+    assert result == "times-roman"
 
 def test_map_font_family_courier():
     result = map_font_family("Courier")

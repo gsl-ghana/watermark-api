@@ -41,7 +41,7 @@ def map_font_family(family: str) -> str:
     """
     font_map = {
         "Helvetica": "helv",
-        "Times": "times",
+        "Times": "times-roman",
         "Courier": "cour",
     }
     return font_map.get(family, "helv")  # Default to Helvetica
