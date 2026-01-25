@@ -48,6 +48,7 @@ class InMemoryJobQueue(JobQueue):
     def __init__(self, ttl_hours: int = 1):
         self.jobs = {}
         self.ttl = ttl_hours * 3600  # Convert to seconds
+        self.processor = None  # Will be set to watermark processing function
 
     def enqueue(self, job_data: dict) -> str:
         """Add job to queue and start processing."""
@@ -60,15 +61,33 @@ class InMemoryJobQueue(JobQueue):
             "error": None
         }
 
-        # Note: Processing will be handled externally by calling mark_complete/mark_failed
-        # The async processing will be implemented when we integrate with the actual watermarking logic
+        # Start async processing in background
+        try:
+            loop = asyncio.get_running_loop()
+            # If we're in an async context, create_task works
+            asyncio.create_task(self._process_job(job_id))
+        except RuntimeError:
+            # No running event loop, create one and run the task
+            asyncio.run(self._process_job(job_id))
 
         return job_id
 
     async def _process_job(self, job_id: str) -> None:
-        """Process job (placeholder for now)."""
-        # TODO: Implement actual processing
-        pass
+        """Process job with watermark service."""
+        try:
+            job = self.jobs[job_id]
+            pdf_bytes = job["data"]["pdf"]
+            instructions = job["data"]["instructions"]
+
+            # Process with watermark service
+            if self.processor:
+                result = self.processor(pdf_bytes, instructions)
+                self.mark_complete(job_id, result)
+            else:
+                self.mark_failed(job_id, "Processor not configured")
+
+        except Exception as e:
+            self.mark_failed(job_id, str(e))
 
     def get_status(self, job_id: str) -> JobStatus:
         """Get job status."""

@@ -45,3 +45,25 @@ def test_get_result_not_completed():
 
     result = queue.get_result(job_id)
     assert result is None
+
+def test_enqueue_processes_job():
+    """Test that enqueuing a job actually processes it."""
+    import time
+
+    queue = InMemoryJobQueue()
+
+    # Mock processing function
+    def mock_process(pdf_bytes, instructions):
+        return b"processed"
+
+    # Attach mock processor
+    queue.processor = mock_process
+
+    job_id = queue.enqueue({"pdf": b"test", "instructions": {}})
+
+    # Wait for async processing
+    time.sleep(0.5)
+
+    # Check job completed
+    assert queue.get_status(job_id) == JobStatus.COMPLETED
+    assert queue.get_result(job_id) == b"processed"
