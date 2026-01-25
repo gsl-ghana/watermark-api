@@ -1,12 +1,17 @@
-from fastapi import APIRouter, UploadFile, Form, Depends, Response
+from fastapi import APIRouter, UploadFile, Form, Depends, Response, status
 from app.core.security import get_api_key
+from app.core.queue import InMemoryJobQueue
 from app.services.watermark import apply_watermarks
 import json
+
+# Global queue instance
+job_queue = InMemoryJobQueue()
+job_queue.processor = apply_watermarks  # Set watermark processor
 
 router = APIRouter()
 
 
-@router.post("/watermark")
+@router.post("/watermark", status_code=status.HTTP_202_ACCEPTED)
 async def watermark(
     document: UploadFile,
     instructions: str = Form(...),
@@ -24,7 +29,16 @@ async def watermark(
     if sync:
         # Synchronous processing
         result = apply_watermarks(pdf_bytes, instruction_data)
-        return Response(content=result, media_type="application/pdf")
+        return Response(content=result, media_type="application/pdf", status_code=200)
     else:
-        # Async mode - to be implemented in next task
-        return {"error": "Async mode not yet implemented"}
+        # Asynchronous processing
+        job_id = job_queue.enqueue({
+            "pdf": pdf_bytes,
+            "instructions": instruction_data
+        })
+
+        return {
+            "job_id": job_id,
+            "status": "processing",
+            "poll_url": f"/api/v1/jobs/{job_id}"
+        }

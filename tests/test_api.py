@@ -49,3 +49,36 @@ def test_sync_watermark_endpoint(client):
     assert response.status_code == 200
     assert response.headers["content-type"] == "application/pdf"
     assert len(response.content) > 0
+
+
+def test_async_watermark_endpoint(client):
+    import fitz
+
+    # Create test PDF
+    doc = fitz.open()
+    page = doc.new_page()
+    page.insert_text((50, 50), "Test", fontsize=12)
+    pdf_bytes = doc.tobytes()
+    doc.close()
+
+    instructions = {
+        "actions": [{
+            "type": "watermark",
+            "text": "Test Watermark",
+            "fontSize": 24,
+            "fontColor": "#ff0000"
+        }]
+    }
+
+    response = client.post(
+        "/api/v1/watermark",
+        headers={"Authorization": "Bearer test-key"},
+        files={"document": ("test.pdf", pdf_bytes, "application/pdf")},
+        data={"instructions": json.dumps(instructions), "sync": "false"}
+    )
+
+    assert response.status_code == 202
+    data = response.json()
+    assert "job_id" in data
+    assert "poll_url" in data
+    assert data["status"] == "processing"
