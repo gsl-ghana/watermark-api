@@ -195,3 +195,35 @@ def test_get_job_status_not_found():
     assert response.status_code == 404
     data = response.json()
     assert data["detail"] == "Job not found"
+
+
+def test_invalid_api_key(client):
+    response = client.post(
+        "/api/v1/watermark",
+        headers={"Authorization": "Bearer invalid-key"},
+        files={"document": ("test.pdf", b"test", "application/pdf")},
+        data={"instructions": "{}"}
+    )
+
+    assert response.status_code == 403
+
+
+def test_missing_api_key(client):
+    response = client.post(
+        "/api/v1/watermark",
+        files={"document": ("test.pdf", b"test", "application/pdf")},
+        data={"instructions": "{}"}
+    )
+
+    assert response.status_code == 401
+
+
+def test_invalid_instructions_json(client):
+    response = client.post(
+        "/api/v1/watermark",
+        headers={"Authorization": "Bearer test-key"},
+        files={"document": ("test.pdf", b"test", "application/pdf")},
+        data={"instructions": "invalid json"}
+    )
+
+    assert response.status_code == 400

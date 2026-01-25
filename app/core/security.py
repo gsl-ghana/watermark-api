@@ -2,7 +2,7 @@ from fastapi import HTTPException, Header
 from app.core.config import settings
 
 
-async def get_api_key(authorization: str = Header(...)) -> str:
+async def get_api_key(authorization: str = Header(None)) -> str:
     """
     Validate API key from Authorization header.
 
@@ -13,8 +13,11 @@ async def get_api_key(authorization: str = Header(...)) -> str:
         The validated API key
 
     Raises:
-        HTTPException: 401 if missing Bearer prefix, 403 if invalid key
+        HTTPException: 401 if missing header or Bearer prefix, 403 if invalid key
     """
+    if authorization is None:
+        raise HTTPException(status_code=401, detail="Missing authorization header")
+
     if not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Invalid authentication format")
 
