@@ -87,19 +87,19 @@ def test_apply_watermarks_multiple():
 
 def test_hex_to_rgb_black():
     result = hex_to_rgb("#000000")
-    assert result == (0.0, 0.0, 0.0)
+    assert result == (0, 0, 0)
 
 def test_hex_to_rgb_white():
     result = hex_to_rgb("#ffffff")
-    assert result == (1.0, 1.0, 1.0)
+    assert result == (255, 255, 255)
 
 def test_hex_to_rgb_custom():
     result = hex_to_rgb("#5f1717")
-    assert result == (95/255.0, 23/255.0, 23/255.0)
+    assert result == (95, 23, 23)
 
 def test_hex_to_rgb_without_hash():
     result = hex_to_rgb("ff0000")
-    assert result == (1.0, 0.0, 0.0)
+    assert result == (255, 0, 0)
 
 def test_hex_to_rgb_invalid():
     with pytest.raises(ValueError):
@@ -107,35 +107,19 @@ def test_hex_to_rgb_invalid():
 
 def test_map_font_family_helvetica():
     result = map_font_family("Helvetica")
-    assert result == "Helvetica"
+    assert result == "helv"
 
 def test_map_font_family_times():
     result = map_font_family("Times")
-    assert result == "Times-Roman"
+    assert result == "times-roman"
 
 def test_map_font_family_courier():
     result = map_font_family("Courier")
-    assert result == "Courier"
+    assert result == "cour"
 
 def test_map_font_family_unknown_defaults_to_helvetica():
     result = map_font_family("UnknownFont")
-    assert result == "Helvetica"
-
-def test_map_font_family_helvetica_bold():
-    result = map_font_family("Helvetica", is_bold=True)
-    assert result == "Helvetica-Bold"
-
-def test_map_font_family_helvetica_italic():
-    result = map_font_family("Helvetica", is_italic=True)
-    assert result == "Helvetica-Oblique"
-
-def test_map_font_family_helvetica_bold_italic():
-    result = map_font_family("Helvetica", is_bold=True, is_italic=True)
-    assert result == "Helvetica-BoldOblique"
-
-def test_map_font_family_times_bold_italic():
-    result = map_font_family("Times", is_bold=True, is_italic=True)
-    assert result == "Times-BoldItalic"
+    assert result == "helv"
 
 def test_calculate_position_with_top_left():
     action = {
