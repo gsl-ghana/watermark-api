@@ -31,7 +31,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install Semgrep
-        run: pip install --only-binary :all: semgrep==1.172.0
+        run: |
+          pip install --only-binary :all: semgrep==1.172.0
       - name: Run Semgrep Scan
         run: |
           mkdir -p reports
