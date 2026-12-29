@@ -1,0 +1,26 @@
+# Organization Standard Pre-Commit Configuration
+# Copy to repository root as `.pre-commit-config.yaml` and run:
+#   pre-commit install
+
+ci:
+  autofix_commit_msg: "chore(pre-commit): auto-fix lint/formatting issues"
+  autoupdate_schedule: weekly
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: check-yaml
+        args: [--allow-multiple-documents]
+      - id: check-json
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
